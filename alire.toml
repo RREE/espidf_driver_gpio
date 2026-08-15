@@ -1,0 +1,21 @@
+name = "espidf_driver_gpio"
+version = "0.1.0-dev"
+website = "https://github.com/RREE/espidf_driver_gpio"
+description = "Ada/ESP-IDF GPIO driver"
+long-description = """
+Ada bindings for the ESP-IDF driver/gpio.h component. This crate provides a native Ada interface for digital GPIO pin control, compatible with ESP-IDF v6.0 and later.
+"""
+
+authors = ["Rolf Ebert"]
+maintainers = ["Rolf Ebert <rolf.ebert.gcc@gmx.de>"]
+maintainers-logins = ["RREE"]
+licenses = "Apache-2.0 WITH LLVM-exception"
+tags = ["embedded", "esp32", "espidf", "driver", "gpio"]
+
+[configuration]
+generate_ada = false
+generate_c = false
+generate_gpr = true
+
+[[depends-on]]
+espidf = "*"

@@ -1,0 +1,35 @@
+name = "espidf_driver_gpio_tests"
+description = "espidf_driver_gpio real-hardware validation (Stage 6)"
+version = "0.1.0-dev"
+
+authors = ["Rolf Ebert"]
+maintainers = ["Rolf Ebert <rolf.ebert.gcc@gmx.de>"]
+licenses = "Apache-2.0 WITH LLVM-exception"
+tags = ["embedded", "esp32", "espidf", "driver", "gpio", "test"]
+
+[configuration]
+generate_ada = false
+generate_c = false
+generate_gpr = true
+
+[[depends-on]]
+a0b_base = "*"
+a0b_tools = "*"
+espidf_driver_gpio = "*"
+espidf_gnat_runtime = "*"
+gnat_xtensa_esp32_elf = "^15"
+xtensa_dynconfig = "*"
+
+[[actions]]
+type = "pre-build"
+command = ["a0b-runtime",
+           "--bb-runtimes=crates/bb-runtimes/",
+           "--svd=crates/espidf_gnat_runtime/svd/esp32.svd",
+           "--runtime-description=crates/espidf_gnat_runtime/runtime-esp32.json",
+           "--no-startup"]
+
+[[pins]]
+a0b_tools = { path='crates/a0b-tools' }
+xtensa_dynconfig = { path='crates/xtensa-dynconfig' }
+espidf_gnat_runtime = { path='crates/espidf_gnat_runtime' }
+espidf_driver_gpio = { path='..' }

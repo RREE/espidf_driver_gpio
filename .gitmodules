@@ -1,0 +1,16 @@
+[submodule "tests/crates/a0b-tools"]
+	path = tests/crates/a0b-tools
+	url = https://github.com/godunko/a0b-tools.git
+	branch = main
+[submodule "tests/crates/xtensa-dynconfig"]
+	path = tests/crates/xtensa-dynconfig
+	url = https://github.com/RREE/xtensa-dynconfig.git
+	branch = main
+[submodule "tests/crates/espidf_gnat_runtime"]
+	path = tests/crates/espidf_gnat_runtime
+	url = https://github.com/godunko/espidf_gnat_runtime.git
+	branch = main
+[submodule "tests/crates/bb-runtimes"]
+	path = tests/crates/bb-runtimes
+	url = https://github.com/alire-project/bb-runtimes.git
+	branch = gnat-fsf-15
