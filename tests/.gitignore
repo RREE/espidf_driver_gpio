@@ -10,5 +10,7 @@
 /build/
 /config/
 /runtime/
+main/src/
+main/tmp/
 sdkconfig
 sdkconfig.old
