@@ -134,17 +134,36 @@ Stage 2 enums where relevant.
 `__ada_sizeof_gpio_config_t` and its field-setter, matching the
 `espidf_driver_i2c`/`espidf_driver_spi` shim pattern.
 
-### Stage 6 — selftest
-Mirror the sibling crates' `selftest/` structure. Unlike I2C/SPI (which
-need a peripheral on the bus to test anything meaningful), GPIO selftest
-can actually be self-contained on real hardware: configure a pin as
-output, set it high/low, read back an adjacent pin wired to it (if the
-target board has such a loopback), or at minimum verify `gpio_config`/
-`gpio_set_level`/`gpio_get_level` round-trip without error codes.
+### Stage 6 — selftest: drive the CYD's onboard RGB LED
+Unlike I2C/SPI (which need a peripheral wired to the bus to test anything
+meaningful), GPIO selftest can be fully self-contained on the CYD with no
+extra wiring at all — it has an onboard RGB LED:
+
+| Colour | GPIO |
+|---|---|
+| Red   | 4  |
+| Green | 16 |
+| Blue  | 17 |
+
+**Active-low**: `gpio_set_level (pin, 0)` turns the LED *on*, `1` turns it
+*off* — easy to get backwards, worth a code comment where it's used.
+
+Test sequence: `gpio_set_direction` each pin to `GPIO_MODE_OUTPUT` (or
+via `gpio_config`, to also exercise Stage 3), then cycle red → green →
+blue → all off, with a `delay` between each so it's visible. This
+directly exercises `gpio_set_direction`/`gpio_config`, `gpio_set_level`,
+and implicitly `gpio_reset_pin` (reset-then-configure at the start) — the
+core of Stage 4's scope — on real hardware, visually, without a
+multimeter or scope. Good candidate for the `[[actions]] type = "test"`
+entry, matching how `espidf_driver_i2c`'s `selftest/` is wired up.
 
 ### Stage 7 — Real hardware validation
-Toggle an actual GPIO on the CYD and confirm with a multimeter/scope, or
-more usefully: unblock `espidf_driver_spi`'s manual-CS mode and the
-ILI9341 DC/RESET pins as the real integration test. Same standing lesson
-as everything else in this project: a clean build isn't evidence of
-correctness until it's been exercised on real hardware.
+The Stage 6 LED sequence *is* the real hardware validation for this
+crate's core scope — visible proof `gpio_config`/`gpio_set_direction`/
+`gpio_set_level` work correctly on real LX6 silicon, no separate step
+needed. What's still open after that: unblocking `espidf_driver_spi`'s
+manual-CS mode and the ILI9341 DC/RESET pins as the next real consumer.
+Same standing lesson as everything else in this project: a clean build
+isn't evidence of correctness until it's been exercised on real
+hardware — the RGB LED test is what makes that true for this crate
+specifically, rather than a deferred promise.
