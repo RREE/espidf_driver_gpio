@@ -18,7 +18,7 @@ with ESPIDF;               use ESPIDF;
 with ESPIDF.Driver;        use ESPIDF.Driver;
 with ESPIDF.Driver.GPIO;   use ESPIDF.Driver.GPIO;
 
-procedure Main is
+procedure Main_Drv is
 
    Red   : constant gpio_num_t := 4;
    Green : constant gpio_num_t := 16;
@@ -90,4 +90,4 @@ begin
       Set (Blue, False);
       delay 1.0;
    end loop;
-end Main;
+end Main_Drv;

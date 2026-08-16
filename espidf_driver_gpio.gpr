@@ -5,6 +5,7 @@
 --
 
 with "espidf.gpr";
+with "hal.gpr";
 
 library project ESPIDF_Driver_GPIO is
 
