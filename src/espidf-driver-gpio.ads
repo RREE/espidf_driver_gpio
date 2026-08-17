@@ -6,8 +6,6 @@
 
 with Interfaces;
 
-private with System.Storage_Elements;
-
 package ESPIDF.Driver.GPIO is
 
    type gpio_int_type_t is
@@ -64,7 +62,14 @@ package ESPIDF.Driver.GPIO is
       GPIO_PULLUP_PULLDOWN => 2,
       GPIO_FLOATING        => 3);
 
-   type gpio_config_t is private;
+   type gpio_config_t is record
+      Pin_Bit_Mask : Interfaces.Unsigned_64;
+      Mode         : gpio_mode_t;
+      Pull_Up_En   : gpio_pullup_t;
+      Pull_Down_En : gpio_pulldown_t;
+      Intr_Type    : gpio_int_type_t;
+      --  Hys_Ctrl_Mode, v1 omits hys_ctrl_mode
+   end record with Convention => C;
 
    procedure Initialize
      (Configuration : out gpio_config_t;
@@ -75,7 +80,7 @@ package ESPIDF.Driver.GPIO is
       Intr_Type     : gpio_int_type_t := GPIO_INTR_DISABLE);
 
    function gpio_config
-     (pGPIOConfig : gpio_config_t) return esp_err_t
+     (pGPIOConfig : in out gpio_config_t) return esp_err_t
       with Import, Convention => C, Link_Name => "gpio_config";
 
    --  Direct pin control
@@ -131,17 +136,5 @@ package ESPIDF.Driver.GPIO is
    function gpio_pulldown_dis
      (gpio_num : gpio_num_t) return esp_err_t
       with Import, Convention => C, Link_Name => "gpio_pulldown_dis";
-
-private
-
-   type gpio_config_t is record
-      Pin_Bit_Mask : Interfaces.Unsigned_64;
-      Mode         : gpio_mode_t;
-      Pull_Up_En   : gpio_pullup_t;
-      Pull_Down_En : gpio_pulldown_t;
-      Intr_Type    : gpio_int_type_t;
-      --  Hys_Ctrl_Mode
-      --  v1 scope omits hys_ctrl_mode entirely
-   end record with Convention => C;
 
 end ESPIDF.Driver.GPIO;
