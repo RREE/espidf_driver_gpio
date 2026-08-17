@@ -1,6 +1,7 @@
 name = "espidf_driver_gpio_tests"
 description = "espidf_driver_gpio real-hardware validation (Stage 6)"
 version = "0.1.0-dev"
+project-files = ["espidf_driver_gpio_tests.gpr", "espidf_driver_gpio_aunit_tests.gpr"]
 
 authors = ["Rolf Ebert"]
 maintainers = ["Rolf Ebert <rolf.ebert.gcc@gmx.de>"]
@@ -15,6 +16,7 @@ generate_gpr = true
 [[depends-on]]
 a0b_base = "*"
 a0b_tools = "*"
+aunit = "*"
 espidf_driver_gpio = "*"
 espidf_gnat_runtime = "*"
 gnat_xtensa_esp32_elf = "^15"

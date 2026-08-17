@@ -82,6 +82,7 @@ package ESPIDF.Driver.GPIO is
    function gpio_config
      (pGPIOConfig : in out gpio_config_t) return esp_err_t
       with Import, Convention => C, Link_Name => "gpio_config";
+   --  Sets IE/OE from Mode; GPIO_MODE_OUTPUT alone disables input readback.
 
    --  Direct pin control
 
@@ -93,10 +94,12 @@ package ESPIDF.Driver.GPIO is
      (gpio_num : gpio_num_t;
       mode     : gpio_mode_t) return esp_err_t
       with Import, Convention => C, Link_Name => "gpio_set_direction";
+   --  Also resets IE/OE from mode, undoing a prior gpio_input_enable.
 
    function gpio_input_enable
      (gpio_num : gpio_num_t) return esp_err_t
       with Import, Convention => C, Link_Name => "gpio_input_enable";
+   --  Call after an output-only mode so gpio_get_level can read the pin.
 
    function gpio_output_enable
      (gpio_num : gpio_num_t) return esp_err_t
@@ -114,12 +117,13 @@ package ESPIDF.Driver.GPIO is
    function gpio_get_level
      (gpio_num : gpio_num_t) return int
       with Import, Convention => C, Link_Name => "gpio_get_level";
-   --  Returns the raw level (0/1) directly, not esp_err_t
+   --  Raw level (0/1), not esp_err_t; needs input enabled to read back.
 
    function gpio_set_pull_mode
      (gpio_num : gpio_num_t;
       pull     : gpio_pull_mode_t) return esp_err_t
       with Import, Convention => C, Link_Name => "gpio_set_pull_mode";
+   --  No getter counterpart; read pull state via gpio_get_io_config.
 
    function gpio_pullup_en
      (gpio_num : gpio_num_t) return esp_err_t
@@ -136,5 +140,42 @@ package ESPIDF.Driver.GPIO is
    function gpio_pulldown_dis
      (gpio_num : gpio_num_t) return esp_err_t
       with Import, Convention => C, Link_Name => "gpio_pulldown_dis";
+
+   --  IO configuration readback
+
+   type gpio_drive_cap_t is
+     (GPIO_DRIVE_CAP_0,
+      GPIO_DRIVE_CAP_1,
+      GPIO_DRIVE_CAP_2,
+      GPIO_DRIVE_CAP_3)
+     with Convention => C;
+   for gpio_drive_cap_t use
+     (GPIO_DRIVE_CAP_0 => 0,
+      GPIO_DRIVE_CAP_1 => 1,
+      GPIO_DRIVE_CAP_2 => 2,
+      GPIO_DRIVE_CAP_3 => 3);
+   --  C's GPIO_DRIVE_CAP_DEFAULT (= 2, an alias of GPIO_DRIVE_CAP_2) and
+   --  GPIO_DRIVE_CAP_MAX (a range sentinel, not a real value) are omitted:
+   --  Ada enumeration representation clauses require distinct values.
+
+   type gpio_io_config_t is record
+      Fun_Sel           : uint32_t;
+      Sig_Out           : uint32_t;
+      Drv               : gpio_drive_cap_t;
+      Pu                : bool;
+      Pd                : bool;
+      Ie                : bool;
+      Oe                : bool;
+      Oe_Ctrl_By_Periph : bool;
+      Oe_Inv            : bool;
+      Od                : bool;
+      Slp_Sel           : bool;
+   end record with Convention => C;
+
+   function gpio_get_io_config
+     (gpio_num      : gpio_num_t;
+      out_io_config : out gpio_io_config_t) return esp_err_t
+      with Import, Convention => C, Link_Name => "gpio_get_io_config";
+   --  The only true register-level readback in this API; rest is write-only.
 
 end ESPIDF.Driver.GPIO;
